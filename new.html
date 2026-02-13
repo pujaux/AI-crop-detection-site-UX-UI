@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cattle Disease Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #2d3748;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .symptom-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .symptom-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .symptom-item:hover {
+            background: #edf2f7;
+            border-color: #667eea;
+        }
+
+        .symptom-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .symptom-item label {
+            cursor: pointer;
+            font-size: 0.95em;
+            flex: 1;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        .input-group input[type="number"],
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .image-upload {
+            border: 3px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            background: #f7fafc;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .image-upload:hover {
+            border-color: #667eea;
+            background: #edf2f7;
+        }
+
+        .image-upload input[type="file"] {
+            display: none;
+        }
+
+        .image-upload-label {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            color: #667eea;
+        }
+
+        .image-preview {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .results {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f7fafc;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+        }
+
+        .results h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        .disease-result {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .disease-name {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .confidence {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #48bb78;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .disease-info {
+            margin-bottom: 15px;
+        }
+
+        .disease-info h4 {
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .disease-info p,
+        .disease-info ul {
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .disease-info ul {
+            margin-left: 20px;
+        }
+
+        .warning {
+            background: #fff5f5;
+            border-left: 4px solid #f56565;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+
+        .warning p {
+            color: #742a2a;
+            margin: 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐄 Cattle Disease Detection System</h1>
+            <p>AI-Powered Diagnostic Tool for Livestock Health</p>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <h2 class="section-title">📋 Animal Information</h2>
+                <div class="input-group">
+                    <label for="age">Age (years):</label>
+                    <input type="number" id="age" min="0" max="25" step="0.5" placeholder="Enter cattle age">
+                </div>
+                <div class="input-group">
+                    <label for="breed">Breed:</label>
+                    <select id="breed">
+                        <option value="">Select breed</option>
+                        <option value="holstein">Holstein</option>
+                        <option value="jersey">Jersey</option>
+                        <option value="angus">Angus</option>
+                        <option value="hereford">Hereford</option>
+                        <option value="brahman">Brahman</option>
+                        <option value="gir">Gir</option>
+                        <option value="sahiwal">Sahiwal</option>
+                        <option value="crossbreed">Crossbreed</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">🩺 Symptoms Checklist</h2>
+                <div class="symptom-grid">
+                    <div class="symptom-item">
+                        <input type="checkbox" id="fever" value="fever">
+                        <label for="fever">Fever / High temperature</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="lethargy" value="lethargy">
+                        <label for="lethargy">Lethargy / Weakness</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="appetite_loss" value="appetite_loss">
+                        <label for="appetite_loss">Loss of appetite</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="nasal_discharge" value="nasal_discharge">
+                        <label for="nasal_discharge">Nasal discharge</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="cough" value="cough">
+                        <label for="cough">Coughing</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="diarrhea" value="diarrhea">
+                        <label for="diarrhea">Diarrhea</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="skin_lesions" value="skin_lesions">
+                        <label for="skin_lesions">Skin lesions / Wounds</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="lameness" value="lameness">
+                        <label for="lameness">Lameness / Limping</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="swelling" value="swelling">
+                        <label for="swelling">Swelling</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="excessive_salivation" value="excessive_salivation">
+                        <label for="excessive_salivation">Excessive salivation</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="udder_inflammation" value="udder_inflammation">
+                        <label for="udder_inflammation">Udder inflammation</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="bloating" value="bloating">
+                        <label for="bloating">Bloating</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="weight_loss" value="weight_loss">
+                        <label for="weight_loss">Weight loss</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="respiratory_distress" value="respiratory_distress">
+                        <label for="respiratory_distress">Difficulty breathing</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="eye_discharge" value="eye_discharge">
+                        <label for="eye_discharge">Eye discharge</label>
+                    </div>
+                    <div class="symptom-item">
+                        <input type="checkbox" id="abnormal_behavior" value="abnormal_behavior">
+                        <label for="abnormal_behavior">Abnormal behavior</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="additional_symptoms">Additional symptoms or observations:</label>
+                    <textarea id="additional_symptoms" rows="3" placeholder="Describe any other symptoms you've noticed..."></textarea>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">📸 Wound/Lesion Image (Optional)</h2>
+                <div class="image-upload" onclick="document.getElementById('imageInput').click()">
+                    <label for="imageInput" class="image-upload-label">
+                        <div class="upload-icon">📷</div>
+                        <div>
+                            <strong>Click to upload an image</strong>
+                            <p style="margin-top: 5px; color: #718096;">or drag and drop</p>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 0.9em; color: #a0aec0;">PNG, JPG, WEBP up to 10MB</p>
+                    </label>
+                    <input type="file" id="imageInput" accept="image/*">
+                </div>
+                <div id="imagePreview" class="image-preview" style="display: none;">
+                    <img id="previewImg" src="" alt="Preview">
+                </div>
+            </div>
+
+            <button class="analyze-btn" onclick="analyzeCattleDisease()">
+                🔍 Analyze Disease
+            </button>
+
+            <div id="results" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Disease database with symptoms mapping
+        const diseaseDatabase = {
+            'Foot and Mouth Disease (FMD)': {
+                symptoms: ['fever', 'lethargy', 'appetite_loss', 'excessive_salivation', 'skin_lesions', 'lameness'],
+                description: 'A highly contagious viral disease affecting cloven-hoofed animals.',
+                treatment: 'No specific treatment. Supportive care including pain management, soft food, and isolation.',
+                prevention: 'Vaccination, biosecurity measures, quarantine of new animals',
+                severity: 'high'
+            },
+            'Mastitis': {
+                symptoms: ['udder_inflammation', 'fever', 'lethargy', 'appetite_loss'],
+                description: 'Inflammation of the mammary gland, usually caused by bacterial infection.',
+                treatment: 'Antibiotics (consult veterinarian), anti-inflammatory drugs, frequent milking',
+                prevention: 'Proper milking hygiene, teat dipping, regular udder health checks',
+                severity: 'medium'
+            },
+            'Bovine Respiratory Disease (BRD)': {
+                symptoms: ['cough', 'nasal_discharge', 'fever', 'respiratory_distress', 'lethargy', 'appetite_loss'],
+                description: 'A complex of diseases affecting the respiratory system, often called "shipping fever".',
+                treatment: 'Antibiotics, anti-inflammatory drugs, supportive care',
+                prevention: 'Vaccination, stress reduction, good ventilation, minimize mixing of cattle',
+                severity: 'high'
+            },
+            'Lumpy Skin Disease': {
+                symptoms: ['fever', 'skin_lesions', 'swelling', 'nasal_discharge', 'eye_discharge', 'lethargy'],
+                description: 'A viral disease causing skin nodules and fever.',
+                treatment: 'No specific treatment. Supportive care, wound management, fly control',
+                prevention: 'Vaccination, vector control (flies, mosquitoes)',
+                severity: 'high'
+            },
+            'Blackleg': {
+                symptoms: ['lameness', 'swelling', 'fever', 'lethargy', 'abnormal_behavior'],
+                description: 'An acute bacterial disease causing muscle inflammation and necrosis.',
+                treatment: 'High doses of penicillin (early stages), supportive care',
+                prevention: 'Vaccination (very effective)',
+                severity: 'high'
+            },
+            'Bloat': {
+                symptoms: ['bloating', 'respiratory_distress', 'lethargy', 'abnormal_behavior'],
+                description: 'Accumulation of gas in the rumen causing distension.',
+                treatment: 'Emergency relief (trocar), oral anti-foaming agents, dietary changes',
+                prevention: 'Gradual diet changes, avoid lush legume pastures, use bloat preventive additives',
+                severity: 'high'
+            },
+            'Bovine Tuberculosis': {
+                symptoms: ['cough', 'weight_loss', 'lethargy', 'respiratory_distress', 'appetite_loss'],
+                description: 'A chronic bacterial disease affecting lungs and other organs.',
+                treatment: 'Typically culled due to public health concerns',
+                prevention: 'Testing and removal of infected animals, biosecurity',
+                severity: 'high'
+            },
+            'Pinkeye (Infectious Bovine Keratoconjunctivitis)': {
+                symptoms: ['eye_discharge', 'lethargy', 'appetite_loss'],
+                description: 'Bacterial infection of the eye causing inflammation and pain.',
+                treatment: 'Antibiotics (topical or injectable), eye patches, isolation from bright light',
+                prevention: 'Fly control, vaccination, face fly control',
+                severity: 'medium'
+            },
+            'Enteritis/Scours': {
+                symptoms: ['diarrhea', 'lethargy', 'appetite_loss', 'weight_loss'],
+                description: 'Inflammation of the intestines causing diarrhea.',
+                treatment: 'Fluid therapy, electrolytes, antibiotics (if bacterial), probiotics',
+                prevention: 'Clean water, proper nutrition, vaccination, colostrum for calves',
+                severity: 'medium'
+            },
+            'Ringworm': {
+                symptoms: ['skin_lesions'],
+                description: 'Fungal infection causing circular patches of hair loss.',
+                treatment: 'Antifungal treatments, topical solutions, improve nutrition',
+                prevention: 'Good hygiene, isolation of infected animals, disinfection',
+                severity: 'low'
+            }
+        };
+
+        // Handle image preview
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function getSelectedSymptoms() {
+            const checkboxes = document.querySelectorAll('.symptom-item input[type="checkbox"]:checked');
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+
+        function calculateDiseaseMatch(diseaseSymptoms, selectedSymptoms) {
+            if (selectedSymptoms.length === 0) return 0;
+            
+            const matchCount = diseaseSymptoms.filter(symptom => 
+                selectedSymptoms.includes(symptom)
+            ).length;
+            
+            // Weight the score based on both matching symptoms and total disease symptoms
+            const matchPercentage = (matchCount / diseaseSymptoms.length) * 100;
+            const coveragePercentage = (matchCount / selectedSymptoms.length) * 100;
+            
+            // Average of both percentages for balanced scoring
+            return (matchPercentage + coveragePercentage) / 2;
+        }
+
+        async function analyzeCattleDisease() {
+            const selectedSymptoms = getSelectedSymptoms();
+            const imageFile = document.getElementById('imageInput').files[0];
+            const age = document.getElementById('age').value;
+            const breed = document.getElementById('breed').value;
+
+            if (selectedSymptoms.length === 0 && !imageFile) {
+                alert('Please select at least one symptom or upload an image.');
+                return;
+            }
+
+            // Show loading
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p style="margin-top: 15px;">Analyzing symptoms and image...</p></div>';
+
+            // Simulate processing delay
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            // Calculate matches
+            const matches = [];
+            for (const [diseaseName, diseaseData] of Object.entries(diseaseDatabase)) {
+                const matchScore = calculateDiseaseMatch(diseaseData.symptoms, selectedSymptoms);
+                if (matchScore > 0) {
+                    matches.push({
+                        name: diseaseName,
+                        data: diseaseData,
+                        confidence: matchScore
+                    });
+                }
+            }
+
+            // Sort by confidence
+            matches.sort((a, b) => b.confidence - a.confidence);
+
+            // Display results
+            displayResults(matches, imageFile, age, breed);
+        }
+
+        function displayResults(matches, imageFile, age, breed) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (matches.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="results">
+                        <h3>No Exact Match Found</h3>
+                        <p>The selected symptoms don't strongly match any diseases in our database. Please consult a veterinarian for proper diagnosis.</p>
+                        <div class="warning">
+                            <p><strong>⚠️ Important:</strong> This tool is for preliminary assessment only. Always seek professional veterinary care for accurate diagnosis and treatment.</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<div class="results"><h3>🔬 Analysis Results</h3>';
+
+            // Show top 3 matches
+            const topMatches = matches.slice(0, 3);
+            
+            topMatches.forEach((match, index) => {
+                const confidenceColor = match.confidence > 70 ? '#48bb78' : 
+                                       match.confidence > 40 ? '#ed8936' : '#f56565';
+                
+                html += `
+                    <div class="disease-result">
+                        <div class="disease-name">${index + 1}. ${match.name}</div>
+                        <span class="confidence" style="background: ${confidenceColor}">
+                            ${Math.round(match.confidence)}% Match
+                        </span>
+                        
+                        <div class="disease-info">
+                            <h4>Description:</h4>
+                            <p>${match.data.description}</p>
+                        </div>
+                        
+                        <div class="disease-info">
+                            <h4>Recommended Treatment:</h4>
+                            <p>${match.data.treatment}</p>
+                        </div>
+                        
+                        <div class="disease-info">
+                            <h4>Prevention:</h4>
+                            <p>${match.data.prevention}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (imageFile) {
+                html += `
+                    <div class="disease-info" style="margin-top: 20px; padding: 15px; background: #fff5e6; border-radius: 8px;">
+                        <h4>📸 Image Analysis Note:</h4>
+                        <p>Image uploaded successfully. For detailed image-based diagnosis, this system would require integration with AI vision models. The current analysis is based primarily on symptom matching.</p>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="warning">
+                    <p><strong>⚠️ Veterinary Consultation Required:</strong> This is a preliminary assessment tool only. Always consult a licensed veterinarian for accurate diagnosis, treatment, and medication. Do not administer any medication without professional guidance.</p>
+                </div>
+            `;
+
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

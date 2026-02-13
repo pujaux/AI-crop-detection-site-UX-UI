@@ -1,0 +1,100 @@
+body{
+    margin:0;
+    background: url("Crop\ growing\ on\ field.jpg") no-repeat center center fixed;
+    
+    background-size: cover;
+    position: relative;
+}
+
+
+body::before{
+    content:"";
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background: rgba(179, 238, 173, 0.75); /* Adjust transparency here */
+    z-index:-1;
+}
+/* ================= CHATBOT ================= */
+
+.chatbot-icon{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:#2e7d32;
+    color:white;
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:26px;
+    cursor:pointer;
+    box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+.chatbot-box{
+    position:fixed;
+    bottom:90px;
+    right:20px;
+    width:320px;
+    background:white;
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.2);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+}
+
+.chat-header{
+    background:#2e7d32;
+    color:white;
+    padding:10px;
+    font-weight:500;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.chat-body{
+    padding:10px;
+    height:250px;
+    overflow-y:auto;
+    font-size:14px;
+}
+
+.chat-input{
+    display:flex;
+    border-top:1px solid #ddd;
+}
+
+.chat-input input{
+    flex:1;
+    border:none;
+    padding:10px;
+    outline:none;
+}
+
+.chat-input button{
+    background:#2e7d32;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    cursor:pointer;
+}
+
+.message{
+    margin-bottom:10px;
+}
+
+.bot{
+    color:#2e7d32;
+}
+
+.user{
+    text-align:right;
+    color:#333;
+}

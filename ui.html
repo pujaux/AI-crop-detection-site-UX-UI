@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="style.css">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Agri Assist Platform</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins', sans-serif;
+}
+
+body{
+    background:#f4f7f9;
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 40px;
+    background:linear-gradient(90deg,#1b5e20,#2e7d32);
+    color:white;
+}
+
+.logo{
+    font-size:20px;
+    font-weight:600;
+}
+
+.nav-links{
+    display:flex;
+    align-items:center;
+    gap:25px;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color:white;
+    font-size:14px;
+    cursor:pointer;
+}
+
+.icon{
+    cursor:pointer;
+    font-size:18px;
+}
+
+/* Dropdown Menu */
+.dropdown{
+    position:relative;
+}
+
+.dropdown-content{
+    display:none;
+    position:absolute;
+    right:0;
+    background:white;
+    color:black;
+    min-width:150px;
+    box-shadow:0px 8px 16px rgba(0,0,0,0.2);
+    border-radius:8px;
+    overflow:hidden;
+}
+
+.dropdown-content a{
+    display:block;
+    padding:10px;
+    text-decoration:none;
+    color:black;
+}
+
+.dropdown-content a:hover{
+    background:#f1f1f1;
+}
+
+.dropdown:hover .dropdown-content{
+    display:block;
+}
+
+/* ================= MAIN ================= */
+
+.container{
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+}
+
+.section-title{
+    font-size:22px;
+    margin-bottom:20px;
+    font-weight:500;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);
+    margin-bottom:30px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.dashboard-btn{
+    background:#e8f5e9;
+    padding:25px;
+    border-radius:12px;
+    text-align:center;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.dashboard-btn:hover{
+    background:#c8e6c9;
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin-bottom:15px;
+    border-radius:6px;
+    border:1px solid #ddd;
+}
+
+.btn{
+    padding:10px 15px;
+    border:none;
+    border-radius:6px;
+    background:#4f7c52;
+    color:white;
+    cursor:pointer;
+}
+
+.btn:hover{
+    background:#3bb844;
+}
+
+.result{
+    margin-top:15px;
+    padding:15px;
+    background:#f1f8e9;
+    border-left:5px solid #2e7d32;
+    border-radius:6px;
+}
+
+.hidden{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+    <!-- ================= CHATBOT ================= -->
+
+<div class="chatbot-icon" onclick="toggleChat()">💬</div>
+
+<div id="chatbox" class="chatbot-box hidden">
+    <div class="chat-header">
+        Agri Assistant 🌾
+        <span style="cursor:pointer" onclick="toggleChat()">✖</span>
+    </div>
+
+    <div id="chatBody" class="chat-body">
+        <div class="message bot">
+            Hello Farmer 👋<br>
+            Ask me about:
+            <br>• Crop diseases
+            <br>• Livestock care
+            <br>• Government schemes
+            <br>• Marketplace
+        </div>
+    </div>
+
+    <div class="chat-input">
+        <input type="text" id="userInput" placeholder="Type your question...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<!-- ================= NAVBAR ================= -->
+
+<div class="navbar">
+
+    <div class="logo"> <img src="wheat.png" width="20">
+Smart Agri Assist</div>
+          
+    <div class="nav-links">
+        <a onclick="showHome()">Home</a>
+        <img src="magnifying-glass.png" width="20">
+
+
+        <a onclick="showSchemes()">Schemes (India)</a>
+        <a onclick="showServices()">Services</a>
+
+        <!-- Settings Dropdown -->
+        <div class="dropdown">
+            <span class="icon">⋮</span>
+            <div class="dropdown-content">
+                <a href="#">Settings</a>
+                <a href="#">Language</a>
+                <a href="#">Help</a>
+            </div>
+        </div>
+
+        <!-- Login Icon -->
+        <span class="icon" onclick="showLogin()"> <img src="user-profile.png" width="35"></span>
+
+        
+    </div>
+</div>
+
+<div class="container">
+
+<!-- HOME SECTION -->
+<div id="homeSection">
+    <div class="section-title">Welcome Farmer 👋</div>
+    <div class="card">
+        Smart Agri Assist helps farmers with crop disease detection, livestock care, AI-based recommendations, and direct marketplace access.
+    </div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginSection" class="card hidden">
+    <div class="section-title">Farmer Login</div>
+    <input type="text" placeholder="Enter Mobile Number">
+    <button class="btn" onclick="login()">Login with OTP</button>
+</div>
+
+<!-- SERVICES -->
+<div id="servicesSection" class="hidden">
+    <div class="section-title">Our Services</div>
+    <div class="grid">
+        <div class="dashboard-btn">🌿 Crop Disease Detection</div>
+        <div class="dashboard-btn">🐄 Livestock Health Check</div>
+        <div class="dashboard-btn">📊 AI Farming Recommendation</div>
+        <div class="dashboard-btn">🏪 Farmer Marketplace</div>
+    </div>
+</div>
+
+<!-- SCHEMES -->
+<div id="schemesSection" class="card hidden">
+    <div class="section-title">Government Schemes (India)</div>
+    <ul>
+        <li>PM-KISAN Scheme</li>
+        <li>Pradhan Mantri Fasal Bima Yojana</li>
+        <li>Kisan Credit Card</li>
+        <li>Soil Health Card Scheme</li>
+    </ul>
+</div>
+
+</div>
+
+<script>
+function hideAll(){
+    document.getElementById("homeSection").classList.add("hidden");
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("servicesSection").classList.add("hidden");
+    document.getElementById("schemesSection").classList.add("hidden");
+}
+
+function showHome(){
+    hideAll();
+    document.getElementById("homeSection").classList.remove("hidden");
+}
+
+function showLogin(){
+    hideAll();
+    document.getElementById("loginSection").classList.remove("hidden");
+}
+
+function showServices(){
+    hideAll();
+    document.getElementById("servicesSection").classList.remove("hidden");
+}
+
+function showSchemes(){
+    hideAll();
+    document.getElementById("schemesSection").classList.remove("hidden");
+}
+
+function login(){
+    alert("Login Successful");
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("profileIcon").classList.remove("hidden");
+
+}
+
+function toggleChat(){
+    document.getElementById("chatbox").classList.toggle("hidden");
+}
+
+function sendMessage(){
+    let input = document.getElementById("userInput");
+    let message = input.value.trim();
+    if(message === "") return;
+
+    let chatBody = document.getElementById("chatBody");
+
+    // Show user message
+    chatBody.innerHTML += `<div class="message user">${message}</div>`;
+
+    let reply = getBotReply(message.toLowerCase());
+
+    // Show bot reply
+    chatBody.innerHTML += `<div class="message bot">${reply}</div>`;
+
+    input.value = "";
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+//js here
+function getBotReply(message){
+
+    if(message.includes("crop")){
+        return "For crop disease detection 🌿, upload a clear leaf image in the Crop Service section.";
+    }
+    else if(message.includes("livestock") || message.includes("cow") || message.includes("wound")){
+        return "For livestock health 🐄, upload wound image and describe symptoms.";
+    }
+    else if(message.includes("scheme")){
+        return "Popular schemes: PM-KISAN, Fasal Bima Yojana, Kisan Credit Card.";
+    }
+    else if(message.includes("market")){
+        return "Marketplace allows you to sell directly to buyers without middlemen.";
+    }
+    else if(message.includes("fertilizer") || message.includes("pesticide")){
+        return "Use pesticides carefully. Follow recommended dosage and safety instructions.";
+    }
+    else{
+        return "I am here to help with farming support. Please ask about crops, livestock, schemes or marketplace.";
+    }
+}
+
+
+</script>
+
+</body>
+</html>
